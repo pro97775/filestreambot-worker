@@ -1,36 +1,44 @@
 name = "filestreambot-worker"
 main = "worker.js"
-compatibility_date = "2024-01-01"
+compatibility_date = "2024-09-23"
 
-# Environment Variables Configuration
+# ---------------------------------------------------------------------------
+# SECRETS — never put these here. Set them with:
+#   npx wrangler secret put BOT_TOKEN
+#   npx wrangler secret put WEBHOOK_SECRET
+# ---------------------------------------------------------------------------
+
 [vars]
-# Required: MongoDB Connection String
-# Format: mongodb+srv://username:password@cluster.mongodb.net/database?retryWrites=true&w=majority
-MONGODB_URI = "mongodb+srv://7f7c7cu_db_user:EBq3Nmcn18DWstkN@cluster0.hnit5tp.mongodb.net/?appName=Cluster0"
-
-# Required: Telegram Bot Token
-# Get this from BotFather on Telegram
-BOT_TOKEN = "8187078176:AAELyAjBhSdhSyXNunLwQwUm4KYOYuSnf5w"
-
-# Required: Your Telegram User ID (Owner ID)
-# Get this from @userinfobot on Telegram
+# Telegram user id of the owner. Get it from @userinfobot.
 OWNER_ID = "5915172170"
 
-# Required: Base URL of your Cloudflare Worker
-# Format: https://your-worker-subdomain.workers.dev
-WORKER_URL = "filestreambot-worker.workers.dev"
+# Public base URL of this worker. MUST include the https:// scheme or Telegram
+# rejects the inline buttons with BUTTON_URL_INVALID.
+WORKER_URL = "https://filestreambot-worker.workers.dev"
 
-# Optional: MongoDB Data API Configuration (if using Data API instead of direct connection)
-# MONGO_API_URL = "https://data.mongodb-api.com/app/data-xyz/endpoint/data/v1"
-# MONGO_API_KEY = ""
-# MONGO_CLUSTER = "Cluster0"
+# Base URL of your self-hosted telegram-bot-api server. This is what lifts the
+# download limit from 20 MB to 2000 MB. See README for the setup.
+# Leave commented out to fall back to api.telegram.org (20 MB cap).
+TELEGRAM_API_BASE = "https://botapi.example.com"
 
-# Routes Configuration (Optional)
-# Uncomment and configure if you want to use a custom domain
-# [routes]
-# pattern = "your-domain.com/*"
-# zone_name = "your-domain.com"
+# "true" lets anyone use the bot. Anything else restricts it to OWNER_ID.
+PUBLIC_MODE = "false"
 
-# Webhook Configuration
-# After deployment, set your webhook URL to:
-# https://api.telegram.org/botYOUR_BOT_TOKEN/setWebhook?url=YOUR_WORKER_URL/webhook
+# Link lifetime in days. "0" disables expiry.
+LINK_TTL_DAYS = "0"
+
+# ---------------------------------------------------------------------------
+# D1 database. Create it once, then paste the printed id below:
+#   npx wrangler d1 create filestreambot
+#   npx wrangler d1 execute filestreambot --remote --file=./schema.sql
+# ---------------------------------------------------------------------------
+[[d1_databases]]
+binding = "DB"
+database_name = "filestreambot"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+# Custom domain (optional)
+# [[routes]]
+# pattern = "files.example.com/*"
+# zone_name = "example.com"
+

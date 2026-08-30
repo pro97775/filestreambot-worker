@@ -1,0 +1,25 @@
+{
+  "name": "filestreambot-worker",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Telegram file-to-link bot on Cloudflare Workers with D1 and large-file support via a self-hosted Bot API server",
+  "type": "module",
+  "main": "worker.js",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "tail": "wrangler tail",
+    "db:create": "wrangler d1 create filestreambot",
+    "db:migrate": "wrangler d1 execute filestreambot --remote --file=./schema.sql",
+    "db:migrate:local": "wrangler d1 execute filestreambot --local --file=./schema.sql",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "3.2.4",
+    "wrangler": "4.42.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
